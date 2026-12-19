@@ -136,7 +136,7 @@ class BoatControllerApplication: Application() {
         if ( ! prefs.leftMount ) {
             newPosition = ARM_LENGTH - newPosition
         }
-        if (abs(newPosition - controller.positionMm) / ARM_LENGTH.toDouble() > 0.1) {
+        if (abs(newPosition - controller.positionMm) / ARM_LENGTH.toDouble() > 0.02) {
             Log.d(TAG, "Steering to $median, request $newPosition mm")
             controller.goto(newPosition) {
                 Log.d(TAG, "Steering completed or aborted $it mm.")
