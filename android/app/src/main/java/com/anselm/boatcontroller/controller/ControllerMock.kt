@@ -44,12 +44,12 @@ class ControllerMock: Controller() {
         connected = false
     }
 
-    override fun left(forHowLong: Long, callback: ((Long) -> Unit)?) {
+    override fun left(forHowLong: Long, callback: ((Double) -> Unit)?) {
         armThenCallback(forHowLong, callback)
         motorStatus = MotorStatus.Left
     }
 
-    override fun right(forHowLong: Long, callback: ((Long) -> Unit)?) {
+    override fun right(forHowLong: Long, callback: ((Double) -> Unit)?) {
         armThenCallback(forHowLong, callback)
         motorStatus = MotorStatus.Right
     }
@@ -58,7 +58,7 @@ class ControllerMock: Controller() {
         motorStatus = MotorStatus.Off
     }
 
-    override fun goto(positionMm: Long, callback: ((Long) -> Unit)?) {
+    override fun goto(positionMm: Long, callback: ((Double) -> Unit)?) {
         val runInMm = positionMm - lastStatus.positionMm
         val runInMs = (runInMm / ARM_SPEED).toLong()
         if ( runInMs > 0 ) {

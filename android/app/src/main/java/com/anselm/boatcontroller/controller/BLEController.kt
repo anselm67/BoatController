@@ -20,7 +20,7 @@ class BLEController : BLESocket.Callback, Controller() {
             try {
                 socket!!.send(cmd)
             } catch (e: BLESocketException) {
-                Log.e(TAG, "socket send failed on command $cmd", e)
+                Log.e(TAG, "socket send failed on command ${cmd.contentToString()}", e)
             }
         }
     }
@@ -61,7 +61,7 @@ class BLEController : BLESocket.Callback, Controller() {
                 armSpeed = ARM_LENGTH / (end - start).toDouble()
                 updateStatus(lastStatus.copy(
                     timestamp = System.currentTimeMillis(),
-                    positionMm = 0L))
+                    positionMm = 0.0))
                 Log.i(TAG, "Duration: ${end - start} ms, " +
                         "speed: ${String.format("%.2f",1000.0 * armSpeed)} mm/sec")
             }
@@ -73,7 +73,7 @@ class BLEController : BLESocket.Callback, Controller() {
             try{
                 socket = BLESocket.create(DEVICE_ADDRESS, this)
             } catch (e: BLESocketException) {
-                Log.e(TAG, "Failed to create socket to $DEVICE_ADDRESS")
+                Log.e(TAG, "Failed to create socket to $DEVICE_ADDRESS", e)
             }
         }
     }
@@ -92,12 +92,12 @@ class BLEController : BLESocket.Callback, Controller() {
         Log.d(TAG, "Now disconnected.")
     }
 
-    override fun left(forHowLong: Long, callback: ((Long) -> Unit)?) {
+    override fun left(forHowLong: Long, callback: ((Double) -> Unit)?) {
         armThenCallback(forHowLong, callback)
         send(LEFT_BYTES)
     }
 
-    override fun right(forHowLong: Long, callback: ((Long) -> Unit)?) {
+    override fun right(forHowLong: Long, callback: ((Double) -> Unit)?) {
         armThenCallback(forHowLong, callback)
         send(RIGHT_BYTES)
     }
@@ -106,7 +106,7 @@ class BLEController : BLESocket.Callback, Controller() {
         send(STOP_BYTES)
     }
 
-    override fun goto(positionMm: Long, callback: ((Long) -> Unit)?) {
+    override fun goto(positionMm: Long, callback: ((Double) -> Unit)?) {
         val runInMm = positionMm - lastStatus.positionMm
         val runInMs = (runInMm / armSpeed).toLong()
         if ( runInMs > 0 ) {

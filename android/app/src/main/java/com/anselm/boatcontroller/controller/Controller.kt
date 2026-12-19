@@ -25,7 +25,7 @@ data class Status(
     val motorStatus: MotorStatus,
     val actualMotorStatus: MotorStatus,
     val ccValue: Int,
-    val positionMm: Long,
+    val positionMm: Double,
 ) {
     companion object {
         val unknown = Status(
@@ -34,7 +34,7 @@ data class Status(
             MotorStatus.Unknown,
             MotorStatus.Unknown,
             -1,
-            -1L,
+            -1.0,
         )
     }
 }
@@ -44,9 +44,9 @@ abstract class Controller {
     var statusCallback: ((Status) -> Unit)? = null
 
     private var stopAfter = -1L
-    private var thenCallback: ((Long) -> Unit)? = null
+    private var thenCallback: ((Double) -> Unit)? = null
 
-    protected fun armThenCallback(stopAfter: Long, callback: ((Long) -> Unit)?) {
+    protected fun armThenCallback(stopAfter: Long, callback: ((Double) -> Unit)?) {
         if (callback != null) {
             this.thenCallback?.invoke(lastStatus.positionMm)
             this.thenCallback = callback
@@ -60,7 +60,7 @@ abstract class Controller {
         MotorStatus.Off,
         MotorStatus.Off,
         -1,
-        0L
+        0.0
     )
 
     val positionMm
@@ -89,11 +89,11 @@ abstract class Controller {
 
         // Updates the position.
         if (motorStatus != MotorStatus.Off) {
-            val deltaMm = ((now - lastStatus.timestamp) * ARM_SPEED).toLong()
+            val deltaMm = ((now - lastStatus.timestamp) * ARM_SPEED)
             positionMm = if (motorStatus == MotorStatus.Right) {
-                min(ARM_LENGTH, positionMm + deltaMm)
+                min(ARM_LENGTH.toDouble(), positionMm + deltaMm)
             } else /* Left */ {
-                max(0L, positionMm - deltaMm)
+                max(0.0, positionMm - deltaMm)
             }
         }
 
@@ -121,9 +121,9 @@ abstract class Controller {
         }
 
         if (motorStatus == MotorStatus.Off && actualMotorStatus == MotorStatus.Right) {
-            positionMm = ARM_LENGTH
+            positionMm = ARM_LENGTH.toDouble()
         } else if (motorStatus == MotorStatus.Off && actualMotorStatus == MotorStatus.Left) {
-            positionMm = 0L
+            positionMm = 0.0
         }
 
         updateStatus(Status(now,
@@ -141,13 +141,13 @@ abstract class Controller {
 
     abstract fun disconnect()
 
-    abstract fun left(forHowLong: Long = -1, callback: ((Long) -> Unit)? = null)
+    abstract fun left(forHowLong: Long = -1, callback: ((Double) -> Unit)? = null)
 
-    abstract fun right(forHowLong: Long = -1, callback: ((Long) -> Unit)? = null)
+    abstract fun right(forHowLong: Long = -1, callback: ((Double) -> Unit)? = null)
 
     abstract fun stop()
 
-    abstract fun goto(positionMm: Long, callback: ((Long) -> Unit)? = null)
+    abstract fun goto(positionMm: Long, callback: ((Double) -> Unit)? = null)
 
     companion object {
         const val ARM_LENGTH = 300L
