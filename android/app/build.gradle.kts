@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,7 +7,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-android {
+configure<ApplicationExtension> {
     namespace = "com.anselm.boatcontroller"
     compileSdk {
         version = release(37) {
@@ -67,10 +68,10 @@ android {
     sourceSets {
         // Specify flavor-specific asset directories
         getByName("tensorflow") {
-            assets.srcDir("src/tensorflow/assets")
+            assets.directories.add("src/tensorflow/assets")
         }
         getByName("pytorch") {
-            assets.srcDir("src/pytorch/assets")
+            assets.directories.add("src/pytorch/assets")
         }
     }
 }
