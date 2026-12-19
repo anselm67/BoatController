@@ -36,7 +36,7 @@ abstract class Classifier(
         }
 
         var median = 0
-        this.median = 1.0
+        this.median = 0.5
         for (x in 0 until INFERENCE_WIDTH) {
             median += water[x]
             if (median > total / 2) {

@@ -122,6 +122,9 @@ class BoatControllerApplication: Application() {
     fun autoPilotEnabled(onOff:Boolean) {
         averager.reset()
         autoPilotOn = onOff
+        if (!onOff) {
+            controller.stop()
+        }
     }
 
     private fun steer(median: Double) {

@@ -44,6 +44,7 @@ abstract class Controller {
     var statusCallback: ((Status) -> Unit)? = null
 
     private var stopAfter = -1L
+    private var commandStartTime = -1L
     private var thenCallback: ((Double) -> Unit)? = null
 
     protected var armSpeed : Double = ARM_SPEED
@@ -53,6 +54,7 @@ abstract class Controller {
             this.thenCallback?.invoke(lastStatus.positionMm)
             this.thenCallback = callback
             this.stopAfter = stopAfter
+            this.commandStartTime = System.currentTimeMillis()
         }
     }
 
@@ -87,6 +89,7 @@ abstract class Controller {
     protected fun handleProbeResult(motorStatus: MotorStatus, actualMotorStatus: MotorStatus) {
         val now = System.currentTimeMillis()
         val howLong = now - lastMotorStatusChangeTime
+        val commandDuration = now - commandStartTime
         var positionMm = lastStatus.positionMm
 
         // Updates the position.
@@ -99,10 +102,11 @@ abstract class Controller {
             }
         }
 
-        if ( isMotorRunning() && stopAfter > 0 && howLong > stopAfter ) {
-            Log.i(TAG, "Stopping howLong: $howLong, after: $stopAfter")
+        if ( isMotorRunning() && stopAfter > 0 && commandStartTime > 0 && commandDuration > stopAfter ) {
+            Log.i(TAG, "Stopping commandDuration: $commandDuration (howLong: $howLong), after: $stopAfter")
             stop()
             stopAfter = -1
+            commandStartTime = -1L
         }
 
         if (lastStatus.motorStatus != motorStatus) {
