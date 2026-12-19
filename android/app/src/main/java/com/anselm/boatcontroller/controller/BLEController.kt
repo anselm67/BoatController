@@ -29,7 +29,6 @@ class BLEController : BLESocket.Callback, Controller() {
         send(PROBE_BYTES)
     }
 
-    private var armSpeed : Double = ARM_SPEED
 
     private fun parseProbe(data: String) {
         val obj = JSONObject(data)

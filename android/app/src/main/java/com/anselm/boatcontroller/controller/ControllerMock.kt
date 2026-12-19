@@ -60,7 +60,7 @@ class ControllerMock: Controller() {
 
     override fun goto(positionMm: Long, callback: ((Double) -> Unit)?) {
         val runInMm = positionMm - lastStatus.positionMm
-        val runInMs = (runInMm / ARM_SPEED).toLong()
+        val runInMs = (runInMm / armSpeed).toLong()
         if ( runInMs > 0 ) {
             right(runInMs, callback)
         } else {

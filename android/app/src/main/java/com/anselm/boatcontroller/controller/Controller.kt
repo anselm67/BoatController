@@ -46,6 +46,8 @@ abstract class Controller {
     private var stopAfter = -1L
     private var thenCallback: ((Double) -> Unit)? = null
 
+    protected var armSpeed : Double = ARM_SPEED
+
     protected fun armThenCallback(stopAfter: Long, callback: ((Double) -> Unit)?) {
         if (callback != null) {
             this.thenCallback?.invoke(lastStatus.positionMm)
@@ -89,7 +91,7 @@ abstract class Controller {
 
         // Updates the position.
         if (motorStatus != MotorStatus.Off) {
-            val deltaMm = ((now - lastStatus.timestamp) * ARM_SPEED)
+            val deltaMm = ((now - lastStatus.timestamp) * armSpeed)
             positionMm = if (motorStatus == MotorStatus.Right) {
                 min(ARM_LENGTH.toDouble(), positionMm + deltaMm)
             } else /* Left */ {
