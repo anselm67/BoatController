@@ -1,5 +1,7 @@
 package com.anselm.boatcontroller
 
+import java.util.ArrayDeque
+
 class Averager(private val windowSize: Int) {
     private val values = ArrayDeque<Double>()
     private var total = 0.0
@@ -23,5 +25,6 @@ class Averager(private val windowSize: Int) {
 
     fun reset() {
         values.clear()
+        total = 0.0
     }
 }
