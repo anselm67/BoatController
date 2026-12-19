@@ -15,6 +15,11 @@ class SettingsScreenViewModel : ViewModel() {
     var alwaysOn by mutableStateOf(app.prefs.alwaysOn)
     var armIndex by mutableIntStateOf(if (app.prefs.leftMount) 0 else 1)
     var useMockController by mutableStateOf(app.prefs.useMockController)
+    var kp by mutableFloatStateOf(app.prefs.kp)
+    var ki by mutableFloatStateOf(app.prefs.ki)
+    var kd by mutableFloatStateOf(app.prefs.kd)
+    var deadbandPct by mutableFloatStateOf(app.prefs.deadbandPct)
+    var averagerWindow by mutableIntStateOf(app.prefs.averagerWindow)
 
     // Progress report for exporting images and labels.
     var showProgress by mutableStateOf(false)

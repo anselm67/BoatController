@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +45,8 @@ import com.anselm.boatcontroller.makeDatedName
 import com.anselm.boatcontroller.models.LocalApplicationViewModel
 import com.anselm.boatcontroller.models.SettingsScreenViewModel
 import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 private fun DeleteCapturedFiles(capturedCount: Int, done: () -> Unit) {
@@ -306,6 +310,113 @@ fun EditUseMockController(viewModel: SettingsScreenViewModel) {
 }
 
 @Composable
+private fun FloatSettingSlider(
+    label: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    step: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .padding(vertical = 8.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(label)
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Slider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            value = value,
+            valueRange = valueRange,
+            onValueChange = { onValueChange((it / step).roundToInt() * step) },
+            onValueChangeFinished = onValueChangeFinished
+        )
+    }
+}
+
+@Composable
+private fun SteeringSettings(viewModel: SettingsScreenViewModel) {
+    val appViewModel = LocalApplicationViewModel.current
+
+    Row(
+        Modifier
+            .padding(vertical = 8.dp)
+            .fillMaxWidth()
+    ) {
+        Text("Steering (PID) Settings", fontWeight = FontWeight.Bold)
+    }
+    FloatSettingSlider(
+        label = "Kp: ${String.format(Locale.US, "%.1f", viewModel.kp)}",
+        value = viewModel.kp,
+        valueRange = 0.2f..6.0f,
+        step = 0.1f,
+        onValueChange = { viewModel.kp = it },
+        onValueChangeFinished = {
+            appViewModel.updatePreferences { it.copy(kp = viewModel.kp) }
+        }
+    )
+    FloatSettingSlider(
+        label = "Ki: ${String.format(Locale.US, "%.2f", viewModel.ki)}",
+        value = viewModel.ki,
+        valueRange = 0.0f..1.5f,
+        step = 0.02f,
+        onValueChange = { viewModel.ki = it },
+        onValueChangeFinished = {
+            appViewModel.updatePreferences { it.copy(ki = viewModel.ki) }
+        }
+    )
+    FloatSettingSlider(
+        label = "Kd: ${String.format(Locale.US, "%.1f", viewModel.kd)}",
+        value = viewModel.kd,
+        valueRange = 0.0f..5.0f,
+        step = 0.1f,
+        onValueChange = { viewModel.kd = it },
+        onValueChangeFinished = {
+            appViewModel.updatePreferences { it.copy(kd = viewModel.kd) }
+        }
+    )
+    FloatSettingSlider(
+        label = "Deadband: ${String.format(Locale.US, "%.1f", viewModel.deadbandPct)}%",
+        value = viewModel.deadbandPct,
+        valueRange = 0.0f..25.0f,
+        step = 0.5f,
+        onValueChange = { viewModel.deadbandPct = it },
+        onValueChangeFinished = {
+            appViewModel.updatePreferences { it.copy(deadbandPct = viewModel.deadbandPct) }
+        }
+    )
+    Row(
+        modifier = Modifier
+            .padding(vertical = 8.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text("Averager window: ${viewModel.averagerWindow} frames")
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Slider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            value = viewModel.averagerWindow.toFloat(),
+            valueRange = 1f..15f,
+            steps = 13,
+            onValueChange = { viewModel.averagerWindow = it.roundToInt() },
+            onValueChangeFinished = {
+                appViewModel.updatePreferences {
+                    it.copy(averagerWindow = viewModel.averagerWindow)
+                }
+            }
+        )
+    }
+}
+
+@Composable
 fun SettingsScreen(viewModel: SettingsScreenViewModel = viewModel()) {
     val appViewModel = LocalApplicationViewModel.current
     val state by appViewModel.applicationState.collectAsState()
@@ -318,6 +429,7 @@ fun SettingsScreen(viewModel: SettingsScreenViewModel = viewModel()) {
         modifier = Modifier
             .padding(16.dp)
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
     ) {
         EditAlwaysOn(viewModel)
         EditArmMount(viewModel)
@@ -325,6 +437,8 @@ fun SettingsScreen(viewModel: SettingsScreenViewModel = viewModel()) {
         CaptureSettings(viewModel)
         HorizontalDivider()
         ClassifierSettings(viewModel)
+        HorizontalDivider()
+        SteeringSettings(viewModel)
         HorizontalDivider()
         EditUseMockController(viewModel)
     }

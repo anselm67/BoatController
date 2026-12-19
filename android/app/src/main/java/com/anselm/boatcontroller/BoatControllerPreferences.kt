@@ -9,6 +9,11 @@ data class BoatControllerPreferences(
     var alwaysOn: Boolean,
     var leftMount: Boolean,
     var useMockController: Boolean,
+    var kp: Float,
+    var ki: Float,
+    var kd: Float,
+    var deadbandPct: Float,
+    var averagerWindow: Int,
 ) {
     fun save(prefs: SharedPreferences) {
         prefs.edit() {
@@ -17,6 +22,11 @@ data class BoatControllerPreferences(
             putBoolean("alwaysOn", alwaysOn)
             putBoolean("leftMount", leftMount)
             putBoolean("useMockController", useMockController)
+            putFloat("kp", kp)
+            putFloat("ki", ki)
+            putFloat("kd", kd)
+            putFloat("deadbandPct", deadbandPct)
+            putInt("averagerWindow", averagerWindow)
         }
     }
 
@@ -28,6 +38,11 @@ data class BoatControllerPreferences(
                 alwaysOn = prefs.getBoolean("alwaysOn", true),
                 leftMount = prefs.getBoolean("leftMount", true),
                 useMockController = prefs.getBoolean("useMockController", false),
+                kp = prefs.getFloat("kp", 2.8f),
+                ki = prefs.getFloat("ki", 0.12f),
+                kd = prefs.getFloat("kd", 1.6f),
+                deadbandPct = prefs.getFloat("deadbandPct", 2.0f),
+                averagerWindow = prefs.getInt("averagerWindow", 2).coerceAtLeast(1),
             )
         }
     }

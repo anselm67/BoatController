@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
@@ -20,6 +21,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.Locale
 import kotlin.math.abs
 
 class BoatControllerApplication: Application() {
@@ -39,6 +41,7 @@ class BoatControllerApplication: Application() {
         super.onCreate()
         app = this
         prefs = loadPreferences()
+        averager = Averager(windowSize = prefs.averagerWindow)
         controller = if ( prefs.useMockController ) ControllerMock() else BLEController()
         // Initiates the classifier.
         @Suppress("KotlinConstantConditions")
@@ -68,8 +71,13 @@ class BoatControllerApplication: Application() {
         : BoatControllerPreferences
     {
         val useMockController = prefs.useMockController
+        val averagerWindow = prefs.averagerWindow
         prefs = change(prefs)
         prefs.save(applicationContext.getSharedPreferences("preferences", MODE_PRIVATE))
+        if ( prefs.averagerWindow != averagerWindow ) {
+            averager = Averager(windowSize = prefs.averagerWindow)
+            resetPid()
+        }
         if ( prefs.useMockController != useMockController ) {
             controller.disconnect()
             if ( prefs.useMockController ) {
@@ -109,8 +117,18 @@ class BoatControllerApplication: Application() {
         }
     }
 
-    private val averager = Averager(windowSize = 5)
+    private var averager = Averager(windowSize = 2)
     private var autoPilotOn = false
+    private var pidIntegral = 0.0
+    private var pidPrevError = 0.0
+    private var pidLastTimeMs = -1L
+
+    private fun resetPid() {
+        averager.reset()
+        pidIntegral = 0.0
+        pidPrevError = 0.0
+        pidLastTimeMs = -1L
+    }
 
     fun classifierEnabled(onOff: Boolean) {
         classifier.enable(onOff)
@@ -120,7 +138,7 @@ class BoatControllerApplication: Application() {
     }
 
     fun autoPilotEnabled(onOff:Boolean) {
-        averager.reset()
+        resetPid()
         autoPilotOn = onOff
         if (!onOff) {
             controller.stop()
@@ -131,18 +149,57 @@ class BoatControllerApplication: Application() {
         if ( ! autoPilotOn ) {
             return
         }
+        val now = SystemClock.elapsedRealtime()
+        val dt = if (pidLastTimeMs >= 0L) {
+            ((now - pidLastTimeMs) / 1000.0).coerceAtMost(MAX_PID_DT_SEC)
+        } else {
+            0.0
+        }
+        val hasPrev = pidLastTimeMs >= 0L
+
         averager.append(median)
-        var newPosition = (ARM_LENGTH * averager.average()).toLong()
+        val avgMedian = averager.average()
+        val error = avgMedian - 0.5
+
+        val ki = prefs.ki.toDouble()
+        if (ki > 0.0) {
+            if (dt > 0.0) {
+                pidIntegral += error * dt
+            }
+            val maxIntegral = INTEGRAL_LIMIT / ki
+            pidIntegral = pidIntegral.coerceIn(-maxIntegral, maxIntegral)
+        } else {
+            pidIntegral = 0.0
+        }
+
+        val derivative = if (hasPrev && dt > 0.001) {
+            (error - pidPrevError) / dt
+        } else {
+            0.0
+        }
+
+        pidPrevError = error
+        pidLastTimeMs = now
+
+        val u = prefs.kp.toDouble() * error + ki * pidIntegral + prefs.kd.toDouble() * derivative
+        var newPosition = (ARM_LENGTH.toDouble() * (0.5 + u))
+            .coerceIn(0.0, ARM_LENGTH.toDouble())
+            .toLong()
         if ( ! prefs.leftMount ) {
             newPosition = ARM_LENGTH - newPosition
         }
-        if (abs(newPosition - controller.positionMm) / ARM_LENGTH.toDouble() > 0.02) {
-            Log.d(TAG, "Steering to $median, request $newPosition mm")
+        val pidDebug = String.format(
+            Locale.US,
+            "median=%.3f avg=%.3f err=%.3f dt=%.2fs I=%.3f D=%.3f u=%.3f",
+            median, avgMedian, error, dt, pidIntegral, derivative, u
+        )
+        if (abs(newPosition - controller.positionMm) / ARM_LENGTH.toDouble() > prefs.deadbandPct / 100.0) {
+            Log.d(TAG, "Steering ($pidDebug), request $newPosition mm")
             controller.goto(newPosition) {
                 Log.d(TAG, "Steering completed or aborted $it mm.")
             }
         } else {
-            Log.d(TAG, "Steering to $median, request $newPosition mm (within scope).")
+            Log.d(TAG, "Steering ($pidDebug), request $newPosition mm (within scope).")
         }
     }
 
@@ -179,6 +236,9 @@ class BoatControllerApplication: Application() {
         }
 
     companion object {
+        private const val INTEGRAL_LIMIT = 0.35
+        private const val MAX_PID_DT_SEC = 2.5
+
         lateinit var app: BoatControllerApplication
             private set
     }
