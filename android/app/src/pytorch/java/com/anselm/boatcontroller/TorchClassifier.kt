@@ -7,6 +7,7 @@ import org.pytorch.IValue
 import org.pytorch.LitePyTorchAndroid
 import org.pytorch.Module
 import org.pytorch.torchvision.TensorImageUtils
+import androidx.core.graphics.scale
 
 
 class TorchClassifier(context: Context, medianCallback: (Double) -> Unit)
@@ -31,7 +32,7 @@ class TorchClassifier(context: Context, medianCallback: (Double) -> Unit)
     }
 
     override fun infer(bitmap: Bitmap): FloatArray {
-        val inputBitmap = Bitmap.createScaledBitmap(bitmap, INFERENCE_WIDTH, INFERENCE_HEIGHT, true)
+        val inputBitmap = bitmap.scale(INFERENCE_WIDTH, INFERENCE_HEIGHT)
         val inputTensor = TensorImageUtils.bitmapToFloat32Tensor(
             inputBitmap,
             floatArrayOf(94.9309f / 255f, 95.9795f / 255f, 77.9645f / 255f),     // means

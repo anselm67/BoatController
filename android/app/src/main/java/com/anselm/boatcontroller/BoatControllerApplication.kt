@@ -213,7 +213,7 @@ class BoatControllerApplication: Application() {
             }
             return true
         } catch (e: IOException) {
-            Log.e(TAG, "Failed to save bitmap to $filename")
+            Log.e(TAG, "Failed to save bitmap to $filename", e)
         }
         return false
     }

@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import com.anselm.boatcontroller.BoatControllerApplication.Companion.app
+import androidx.core.graphics.scale
 
 abstract class Classifier(
     private val medianCallback: (Double) -> Unit
@@ -53,11 +54,7 @@ abstract class Classifier(
             inputBitmap,
             0, (inputBitmap.height - targetHeight) / 2,
             inputBitmap.width, targetHeight)
-        return Bitmap.createScaledBitmap(
-            crop,
-            INFERENCE_WIDTH, INFERENCE_HEIGHT,
-            true
-        )
+        return crop.scale(INFERENCE_WIDTH, INFERENCE_HEIGHT)
 
     }
 
@@ -71,8 +68,7 @@ abstract class Classifier(
                 strokeWidth = 3f
             }
         }
-        for (line in listOf(Pair(0.5, colorPaint(Color.WHITE)), Pair(median, colorPaint(Color.BLUE)))) {
-            val (x, paint) = line
+        for ([x, paint] in listOf(Pair(0.5, colorPaint(Color.WHITE)), Pair(median, colorPaint(Color.BLUE)))) {
             canvas.drawLine(
                 (x * outputBitmap.width).toFloat(), 0f,
                 (x * outputBitmap.width).toFloat(),
@@ -140,7 +136,5 @@ abstract class Classifier(
         const val INFERENCE_WIDTH: Int = 320
         const val INFERENCE_HEIGHT: Int = 180
         const val ASPECT_RATIO = INFERENCE_WIDTH.toFloat() / INFERENCE_HEIGHT.toFloat()
-
-        val MODEL_OUTPUT_SHAPE = intArrayOf(1, 320, 180, 2)
     }
 }

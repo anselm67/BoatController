@@ -16,7 +16,7 @@ data class BoatControllerPreferences(
     var averagerWindow: Int,
 ) {
     fun save(prefs: SharedPreferences) {
-        prefs.edit() {
+        prefs.edit {
             putInt("captureCount", captureCount)
             putLong("analysisDelayMillis", analysisDelayMillis)
             putBoolean("alwaysOn", alwaysOn)

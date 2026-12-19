@@ -22,7 +22,6 @@ import com.anselm.boatcontroller.NavigationItem
 import com.anselm.boatcontroller.R
 import com.anselm.boatcontroller.models.ApplicationViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(appViewModel: ApplicationViewModel) {
     val navController = LocalNavController.current

@@ -131,7 +131,7 @@ class BLESocket(
     @SuppressLint("MissingPermission")
     private fun enableNotifications(c: BluetoothGattCharacteristic): Boolean {
         // Enables the notifications on that characteristic.
-        // We double check the gatt connection as it may have been closed in the meantime.
+        // We double-check the gatt connection as it may have been closed in the meantime.
         if (gatt == null || !gatt!!.setCharacteristicNotification(c, true)) {
             Log.i(TAG, "Failed to set characteristic ${c.uuid} notifications.")
             return false
@@ -298,7 +298,7 @@ class BLESocket(
 
     interface Callback {
         /**
-         * The devices has transmitted data,
+         * The devices have transmitted data,
          * @param dataBytes The data transmitted by the device.
          */
         fun onReceive(dataBytes: ByteArray)
